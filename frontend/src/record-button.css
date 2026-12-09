@@ -1,0 +1,94 @@
+.record-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.record-button:hover {
+  transform: translateY(-1px);
+}
+
+.record-button:active {
+  transform: scale(0.97);
+}
+
+.record-button.recording {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  animation: record-pulse 1.4s ease-out infinite;
+}
+
+.record-button .mic {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+
+.record-button .stand {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.record-button .capsule {
+  fill: #fff;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* The mic falls from above, lands in the cradle, squashes and settles. */
+.record-button.drop .capsule {
+  animation: mic-drop 0.8s cubic-bezier(0.3, 0, 0.4, 1) both;
+}
+
+@keyframes mic-drop {
+  0% {
+    transform: translateY(-34px) rotate(-14deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(0) rotate(0);
+    animation-timing-function: ease-out;
+  }
+  62% {
+    transform: translateY(-7px) rotate(3deg);
+    animation-timing-function: ease-in;
+  }
+  74% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  86% {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes record-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(239 68 68 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgb(239 68 68 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-button.drop .capsule,
+  .record-button.recording {
+    animation: none;
+  }
+}
