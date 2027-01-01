@@ -1,5 +1,5 @@
 import './record-button.css'
-import { startRecording, type Recorder } from './recorder.ts'
+import { startRecording, type Recorder, type Recording } from './recorder.ts'
 
 const MIC_SVG = `
 <svg class="mic" viewBox="0 0 64 64" aria-hidden="true">
@@ -10,16 +10,10 @@ const MIC_SVG = `
   <rect class="capsule" x="25" y="10" width="14" height="26" rx="7" />
 </svg>`
 
-function download(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-export function setupRecordButton(element: HTMLButtonElement) {
+export function setupRecordButton(
+  element: HTMLButtonElement,
+  onRecorded: (recording: Recording) => void,
+) {
   let recording = false
   let busy = false
   let recorder: Recorder | undefined
@@ -49,9 +43,9 @@ export function setupRecordButton(element: HTMLButtonElement) {
         // Clicking "Stop sharing" in the browser ends the recording like the button does.
         recorder = await startRecording(() => void toggle())
       } else {
-        const { blob, extension } = await recorder.stop()
+        const recording = await recorder.stop()
         recorder = undefined
-        download(blob, `recording-${new Date().toISOString()}.${extension}`)
+        onRecorded(recording)
       }
     } catch (error) {
       // Cancelled permission/share prompts end up here too.

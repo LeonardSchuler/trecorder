@@ -7,6 +7,10 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
   },
+  server: {
+    // The FastAPI backend (see backend/README.md)
+    proxy: { "/api": "http://localhost:8000" },
+  },
   plugins: [
     VitePWA({
       registerType: "autoUpdate",

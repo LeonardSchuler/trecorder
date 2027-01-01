@@ -1,5 +1,6 @@
 import './style.css'
 import { setupRecordButton } from './record-button.ts'
+import { setupTranscript } from './transcript.ts'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 <section id="center">
@@ -9,6 +10,10 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   </div>
   <button id="record" type="button"></button>
 </section>
+<section id="transcript"></section>
 `
 
-setupRecordButton(document.querySelector<HTMLButtonElement>('#record')!)
+const transcript = setupTranscript(document.querySelector<HTMLElement>('#transcript')!)
+setupRecordButton(document.querySelector<HTMLButtonElement>('#record')!, (recording) => {
+  void transcript.transcribe(recording)
+})

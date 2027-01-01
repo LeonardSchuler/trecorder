@@ -14,7 +14,7 @@ export interface Recorder {
 }
 
 /**
- * Records the microphone mixed with system/tab audio ("speakers").
+ * Records the microphone and system/tab audio ("speakers") as a stereo file.
  *
  * Browsers have no API to capture speaker output directly, so the speaker side
  * comes from getDisplayMedia: the user picks a tab (or, on Windows/ChromeOS, the
@@ -55,12 +55,16 @@ export async function startRecording(onShareEnded: () => void): Promise<Recorder
   // Fires when the user clicks the browser's "Stop sharing" (not on our own stop()).
   display.getAudioTracks()[0].addEventListener('ended', onShareEnded)
 
-  // Mix both sources into a single stream for the recorder.
+  // Record one stereo stream: mic on the left channel, speakers on the right, so the
+  // backend can tell "you" from "them". The merger downmixes each input to mono.
+  // A single recorder keeps both sides on the same clock.
   const context = new AudioContext()
+  const merger = context.createChannelMerger(2)
   const destination = context.createMediaStreamDestination()
-  for (const stream of [mic, new MediaStream(display.getAudioTracks())]) {
-    context.createMediaStreamSource(stream).connect(destination)
+  for (const [channel, stream] of [mic, new MediaStream(display.getAudioTracks())].entries()) {
+    context.createMediaStreamSource(stream).connect(merger, 0, channel)
   }
+  merger.connect(destination)
 
   const recorder = new MediaRecorder(destination.stream, { mimeType })
   const chunks: Blob[] = []
