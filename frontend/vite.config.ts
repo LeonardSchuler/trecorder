@@ -14,7 +14,10 @@ export default defineConfig({
   },
   server: {
     // The FastAPI backend (see backend/README.md)
-    proxy: { "/api": "http://localhost:8000" },
+    proxy: {
+      // Keep the Host header, so it matches Origin for the backend's same-origin check
+      "/api": { target: "http://localhost:8000", changeOrigin: false },
+    },
   },
   plugins: [
     VitePWA({

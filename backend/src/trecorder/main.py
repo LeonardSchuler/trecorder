@@ -5,7 +5,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, Form, HTTPException, Response, UploadFile, status
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from trecorder import jobs
@@ -23,7 +24,24 @@ async def lifespan(app: FastAPI):
     jobs.shutdown()
 
 
-app = FastAPI(title="Recorder", lifespan=lifespan)
+def require_same_origin(request: Request) -> None:
+    """Rejects state-changing requests that a browser sends on behalf of another website.
+
+    Browsers always send `Origin` with cross-origin POSTs, so a foreign origin means
+    some other page is trying to use the API. Requests without `Origin` come from
+    non-browser clients such as curl and are allowed.
+    """
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return
+    origin = request.headers.get("origin")
+    if origin is not None and origin != f"{request.url.scheme}://{request.headers.get('host')}":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Cross-origin requests are not allowed")
+
+
+app = FastAPI(title="Recorder", lifespan=lifespan, dependencies=[Depends(require_same_origin)])
+# The server only listens locally. Rejecting other host names blocks DNS rebinding,
+# where a website points its own domain at 127.0.0.1 to reach the API as same-origin.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
 # Plain `def` so FastAPI runs it in a thread pool: copying a large upload blocks.
