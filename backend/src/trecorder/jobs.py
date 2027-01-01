@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from backend.transcribe import Segment, transcribe
+from trecorder.transcribe import Segment, transcribe
 
 logger = logging.getLogger(__name__)
 

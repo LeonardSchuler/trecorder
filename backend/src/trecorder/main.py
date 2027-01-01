@@ -1,3 +1,4 @@
+import logging
 import shutil
 import tempfile
 from contextlib import asynccontextmanager
@@ -5,8 +6,15 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Form, HTTPException, Response, UploadFile, status
+from fastapi.staticfiles import StaticFiles
 
-from backend import jobs
+from trecorder import jobs
+
+logger = logging.getLogger(__name__)
+
+# The production build of the frontend, written here by `npm run build` in frontend/
+# so that it ships inside the wheel.
+FRONTEND_DIR = Path(__file__).parent / "static"
 
 
 @asynccontextmanager
@@ -41,3 +49,10 @@ def get_transcription(job_id: str) -> jobs.Transcription:
     if job is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Transcription not found")
     return job
+
+
+# Mounted last so the API routes above take precedence.
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+else:
+    logger.warning("Frontend not found at %s, serving the API only. Run `npm run build` in frontend/.", FRONTEND_DIR)

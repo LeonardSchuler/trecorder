@@ -1,12 +1,15 @@
 [project]
-name = "backend"
+name = "trecorder"
 version = "0.1.0"
-description = "Add your description here"
+description = "Records both sides of a call in the browser and transcribes it locally with faster-whisper"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Leonard Schuler", email = "31131665+LeonardSchuler@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
+keywords = ["transcription", "whisper", "recorder", "pwa"]
 dependencies = [
     "av>=19.0.2",
     "fastapi[standard]>=0.166.0",
@@ -14,6 +17,12 @@ dependencies = [
     "numpy>=2.5.5",
     "uvicorn>=0.56.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/LeonardSchuler/trecorder"
+
+[project.scripts]
+trecorder = "trecorder.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

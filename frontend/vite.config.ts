@@ -7,6 +7,11 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
   },
+  build: {
+    // Inside the Python package, so the wheel ships the frontend (see backend/README.md)
+    outDir: "../backend/src/trecorder/static",
+    emptyOutDir: true,
+  },
   server: {
     // The FastAPI backend (see backend/README.md)
     proxy: { "/api": "http://localhost:8000" },
@@ -15,6 +20,10 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      workbox: {
+        // Served by FastAPI on the same origin, not part of the app shell
+        navigateFallbackDenylist: [/^\/api\//, /^\/docs/, /^\/redoc/, /^\/openapi\.json/],
+      },
       manifest: {
         name: "Recorder",
         short_name: "Recorder",

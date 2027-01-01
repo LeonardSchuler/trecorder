@@ -1,19 +1,31 @@
-# Recorder backend
+# trecorder
 
-FastAPI service that transcribes call recordings with [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
+Records both sides of a call in the browser and turns it into a speaker-labelled transcript,
+locally on your machine with [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
 
-The frontend uploads a stereo recording: the left channel is the microphone ("You"),
-the right channel is the system audio ("Them"). Each channel is transcribed separately
-and the segments are merged by time.
+## Install
 
-## Run
+With [uv](https://docs.astral.sh/uv/):
 
 ```sh
-uv run fastapi dev src/backend/main.py
+uv tool install trecorder
+trecorder
 ```
 
-The frontend dev server (`npm run dev` in `../frontend`) proxies `/api` to `localhost:8000`.
-The first transcription downloads the Whisper model.
+This serves the app on http://localhost:23187 and opens it in the browser (`--port` changes
+the port, `--no-browser` skips opening it). In Chrome, click the install icon on the right of
+the address bar to install it as an app; it only works while `trecorder` is running.
+
+Update with `uv tool upgrade trecorder`.
+
+The first transcription downloads the Whisper model, so it takes a while. When recording, the
+browser first asks for the microphone, then for a window or tab to share. Tick **Share audio**
+in the picker, otherwise there is no audio from the other side.
+
+## How it works
+
+The browser records the microphone on the left channel ("You") and the system audio on the
+right channel ("Them"). Each channel is transcribed separately and the segments are merged by time.
 
 ## API
 
@@ -32,3 +44,5 @@ Jobs are kept in memory and processed one at a time; they are lost on restart.
 | `RECORDER_WHISPER_DEVICE`       | `cpu`                       | `mps` (Apple GPU) is experimental                               |
 | `RECORDER_WHISPER_COMPUTE_TYPE` | `int8` on CPU, else default |                                                                 |
 | `RECORDER_LANGUAGE`             | auto-detect                 | Default language; the `language` upload field overrides it      |
+
+Source and development setup: https://github.com/LeonardSchuler/trecorder
