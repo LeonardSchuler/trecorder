@@ -6,7 +6,6 @@
     ".": {
       "release-type": "python",
       "package-name": "trecorder",
-      "release-as": "0.1.0",
       "extra-files": [
         { "type": "toml", "path": "backend/pyproject.toml", "jsonpath": "$.project.version" },
         { "type": "toml", "path": "backend/uv.lock", "jsonpath": "$.package[?(@.name=='trecorder')].version" },
