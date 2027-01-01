@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/LeonardSchuler/trecorder/compare/v0.1.0...v0.1.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* rejects requests from other websites to the local server ([46caf0b](https://github.com/LeonardSchuler/trecorder/commit/46caf0bdb5e8dcd2136472b8b3ee24adc7f5bbf4))
+
 ## 0.1.0 (2027-01-01)
 
 

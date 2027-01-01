@@ -1,6 +1,6 @@
 [project]
 name = "trecorder"
-version = "0.1.0"
+version = "0.1.1"
 description = "Records both sides of a call in the browser and transcribes it locally with faster-whisper"
 readme = "README.md"
 license = "MIT"
